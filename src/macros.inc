@@ -10,13 +10,13 @@
 default rel                     ; adresy relativně k RIP - kód je PIC (PIE binárky)
 
 %macro FUNC 1
-    global %1:function (%1.end - %1)
+    global %1:function (%1.func_end - %1)
     align 16
 %1:
 %endmacro
 
 %macro ENDFUNC 1
-%1.end:
+%1.func_end:
 %endmacro
 
 ; Zásobník nemá být spustitelný - bez této sekce by linker varoval.
