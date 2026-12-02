@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: build + tests (ASan/UBSan)
+    runs-on: ubuntu-24.04
+    env:
+      CC: gcc-13
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install NASM
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nasm
+
+      - name: Toolchain
+        run: |
+          nasm -v
+          $CC --version | head -1
+          grep -m1 'model name' /proc/cpuinfo
+          grep -o -w -m1 -E 'avx2|sse4_2' /proc/cpuinfo | sort -u | tr '\n' ' '
+
+      - name: Build library (-Werror for C and NASM)
+        run: make WERROR=1
+
+      - name: Tests (ASan + UBSan for the C part)
+        run: make WERROR=1 SANITIZE=1 BUILD=build-asan test
+
+      - name: Tests with another random seed
+        run: ASMX_SEED=$GITHUB_RUN_ID ./build-asan/test_runner
+
+      - name: Tests without sanitizers (-O2)
+        run: make WERROR=1 BUILD=build-release test
+
+      - name: Exported symbols
+        run: nm --defined-only build/libasmx.a | grep ' T ' | sort -k3
+
+  mutation:
+    name: mutation test
+    runs-on: ubuntu-24.04
+    env:
+      CC: gcc-13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install NASM
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nasm
+      - name: Every injected bug must be caught
+        run: python3 tests/mutation.py
+
+  bench:
+    name: benchmark
+    runs-on: ubuntu-24.04
+    needs: test
+    env:
+      CC: gcc-13
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nasm
+      - name: Benchmark asm vs. C vs. glibc
+        run: |
+          make bench | tee bench.md
+          {
+            echo '## Benchmark'
+            echo
+            cat bench.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  format:
+    name: clang-format
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install clang-format==18.1.8
+      - run: make format-check
