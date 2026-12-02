@@ -44,7 +44,7 @@ MUTANTS = [
     ("src/conv.asm", "cmp     al, 4", "cmp     al, 3", "atoi nepřeskočí \r"),
     ("src/crc32.asm", "crc32   eax, byte [rsi]", "crc32   eax, byte [rsi + 1]",
      "CRC instrukcí čte posunutě"),
-    ("src/crc32.asm", "POLY_CRC32C equ 0x82F63B78", "POLY_CRC32C equ 0x82F63B79",
+    ("src/crc32.asm", "%define POLY_CRC32C 0x82F63B78", "%define POLY_CRC32C 0x82F63B79",
      "CRC tabulka se špatným polynomem"),
     ("src/cpu.asm", "bt      ebx, 5", "bt      ebx, 6", "detekce AVX2 testuje špatný bit"),
 ]

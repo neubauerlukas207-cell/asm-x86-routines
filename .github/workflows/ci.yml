@@ -24,7 +24,7 @@ jobs:
           nasm -v
           $CC --version | head -1
           grep -m1 'model name' /proc/cpuinfo
-          grep -o -w -m1 -E 'avx2|sse4_2' /proc/cpuinfo | sort -u | tr '\n' ' '
+          grep -o -w -E 'avx2|sse4_2' /proc/cpuinfo | sort -u | tr '\n' ' ' || true
 
       - name: Build library (-Werror for C and NASM)
         run: make WERROR=1

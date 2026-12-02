@@ -6,8 +6,9 @@
 
 %include "macros.inc"
 
-POLY_CRC32C equ 0x82F63B78          ; Castagnoli, bitově obrácený
-POLY_CRC32  equ 0xEDB88320          ; IEEE 802.3, bitově obrácený
+; Polynomy bitově obrácené. %define, ne equ: %assign v makru vidí jen preprocesor.
+%define POLY_CRC32C 0x82F63B78
+%define POLY_CRC32  0xEDB88320
 
 ; Tabulka 256 x dd vygenerovaná preprocesorem NASM při překladu:
 ; t[i] = i posunuté 8x doprava, s XOR polynomu, když vypadne jednička.
