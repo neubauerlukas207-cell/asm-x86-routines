@@ -41,12 +41,13 @@ MUTANTS = [
     ("src/conv.asm", "shr     rdx, 3                  ; q = n / 10", "shr     rdx, 2",
      "itoa dělí špatnou konstantou"),
     ("src/conv.asm", "add     r9, r8", "nop", "atoi neumí INT64_MIN"),
-    ("src/conv.asm", "cmp     al, 4", "cmp     al, 3", "atoi nepřeskočí \r"),
+    ("src/conv.asm", "cmp     al, 4", "cmp     al, 3", "atoi nepřeskočí CR"),
     ("src/crc32.asm", "crc32   eax, byte [rsi]", "crc32   eax, byte [rsi + 1]",
      "CRC instrukcí čte posunutě"),
     ("src/crc32.asm", "%define POLY_CRC32C 0x82F63B78", "%define POLY_CRC32C 0x82F63B79",
      "CRC tabulka se špatným polynomem"),
-    ("src/cpu.asm", "bt      ebx, 5", "bt      ebx, 6", "detekce AVX2 testuje špatný bit"),
+    # (bit 6 místo 5 by nestačil - na některých CPU je nastavený taky)
+    ("src/cpu.asm", "cmp     eax, 6", "cmp     eax, 7", "detekce AVX2 špatně čte XCR0"),
 ]
 
 
