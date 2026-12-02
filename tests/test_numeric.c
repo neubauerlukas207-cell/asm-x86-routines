@@ -102,7 +102,7 @@ static void check_sort(const int64_t *data, size_t n) {
 }
 
 TEST(qsort_random_small_sizes) {
-    int64_t data[300];
+    int64_t data[300] = {0};
     for (size_t n = 0; n <= 300; n++) {
         for (size_t k = 0; k < n; k++) {
             data[k] = (int64_t)rng_u64();

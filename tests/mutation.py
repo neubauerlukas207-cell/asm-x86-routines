@@ -70,7 +70,8 @@ def main() -> int:
 
             try:
                 res = subprocess.run(["make", "-s", "-C", str(work), "test"],
-                                     capture_output=True, text=True, timeout=300)
+                                     capture_output=True, text=True, encoding="utf-8",
+                                     errors="replace", timeout=300)
                 caught = res.returncode != 0
                 how = "tests failed" if caught else ""
                 if caught and "FAIL" not in res.stdout + res.stderr:
