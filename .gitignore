@@ -1,0 +1,15 @@
+# build výstupy
+/build/
+/build-*/
+*.o
+*.a
+*.d
+*.lst
+
+# Python, editory, OS
+__pycache__/
+.vscode/
+.idea/
+.DS_Store
+.claude/settings.local.json
+.env
